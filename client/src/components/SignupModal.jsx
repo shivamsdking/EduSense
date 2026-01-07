@@ -10,6 +10,7 @@ const SignupModal = () => {
     const { isSignupOpen, closeAll, openLogin, openSetPassword } = useAuthModalStore();
     const { setUser } = useAuthStore();
 
+    const [role, setRole] = useState('student'); // 'student' or 'mentor'
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -42,8 +43,9 @@ const SignupModal = () => {
 
             // Verify token with backend and create user
             const response = await api.post('/api/auth/verify-token', {
-                idToken,
-                hasSetPassword: true
+                token: idToken,
+                hasSetPassword: true,
+                role // Pass selected role
             });
 
             if (response.data.success) {
@@ -72,7 +74,7 @@ const SignupModal = () => {
             const { idToken } = await signInWithGoogle();
 
             // Verify token with backend
-            const response = await api.post('/api/auth/verify-token', { idToken });
+            const response = await api.post('/api/auth/verify-token', { token: idToken });
 
             if (response.data.success) {
                 setUser(response.data.user);
@@ -98,6 +100,7 @@ const SignupModal = () => {
         setEmail('');
         setPassword('');
         setConfirmPassword('');
+        setRole('student');
         setError('');
     };
 
@@ -136,7 +139,31 @@ const SignupModal = () => {
                         {/* Header */}
                         <div className="text-center mb-8">
                             <h2 className="text-3xl font-bold text-gray-900 mb-2">Create Account</h2>
-                            <p className="text-gray-600">Start your learning journey today</p>
+                            <p className="text-gray-600">Join as a Student or Mentor</p>
+                        </div>
+
+                        {/* Role Selector */}
+                        <div className="grid grid-cols-2 gap-4 mb-6">
+                            <button
+                                onClick={() => setRole('student')}
+                                className={`p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center gap-2 ${role === 'student'
+                                    ? 'border-black bg-black text-white'
+                                    : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                                    }`}
+                            >
+                                <span className="font-semibold">Student</span>
+                                <span className="text-xs opacity-80">I want to learn</span>
+                            </button>
+                            <button
+                                onClick={() => setRole('mentor')}
+                                className={`p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center gap-2 ${role === 'mentor'
+                                    ? 'border-black bg-black text-white'
+                                    : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                                    }`}
+                            >
+                                <span className="font-semibold">Mentor</span>
+                                <span className="text-xs opacity-80">I want to teach</span>
+                            </button>
                         </div>
 
                         {/* Error Message */}
@@ -185,7 +212,7 @@ const SignupModal = () => {
                                         onChange={(e) => setName(e.target.value)}
                                         required
                                         placeholder="John Doe"
-                                        className="w-full pl-10 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors"
+                                        className="w-full pl-10 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors text-gray-900 bg-white"
                                     />
                                 </div>
                             </div>
@@ -203,7 +230,7 @@ const SignupModal = () => {
                                         onChange={(e) => setEmail(e.target.value)}
                                         required
                                         placeholder="you@example.com"
-                                        className="w-full pl-10 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors"
+                                        className="w-full pl-10 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors text-gray-900 bg-white"
                                     />
                                 </div>
                             </div>
@@ -221,7 +248,7 @@ const SignupModal = () => {
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
                                         placeholder="••••••••"
-                                        className="w-full pl-10 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors"
+                                        className="w-full pl-10 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors text-gray-900 bg-white"
                                     />
                                     <button
                                         type="button"
@@ -246,7 +273,7 @@ const SignupModal = () => {
                                         onChange={(e) => setConfirmPassword(e.target.value)}
                                         required
                                         placeholder="••••••••"
-                                        className="w-full pl-10 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors"
+                                        className="w-full pl-10 pr-12 py-3 border-2 border-gray-300 rounded-xl focus:border-black focus:outline-none transition-colors text-gray-900 bg-white"
                                     />
                                     <button
                                         type="button"
